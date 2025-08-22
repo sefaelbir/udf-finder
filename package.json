@@ -1,0 +1,44 @@
+{
+  "name": "udf-finder",
+  "version": "1.0.0",
+  "description": "UDF Finder - Desktop app for fast searching in .udf files",
+  "main": "main.js",
+  "scripts": {
+    "start": "node app.js",
+    "electron": "electron ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "glob": "^11.0.3",
+    "iconv-lite": "^0.7.0",
+    "lunr": "^2.3.9"
+  },
+  "build": {
+    "appId": "com.udf.finder",
+    "productName": "UDF Finder",
+    "mac": {
+      "icon": "public/icon/icon.icns",
+      "hardenedRuntime": true,
+      "category": "public.app-category.productivity",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "icon": "public/icon/icon.ico",
+      "target": ["nsis", "zip"]
+    },
+    "linux": {
+      "icon": "public/icon",
+      "target": ["AppImage", "deb", "tar.gz"],
+      "category": "Utility"
+    }
+  },
+  "devDependencies": {
+    "electron": "^37.3.1",
+    "electron-builder": "^26.0.12"
+  }
+}
