@@ -1,0 +1,30 @@
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Build outputs
+dist/
+out/
+build/
+
+# Logs
+logs
+*.log
+*.log.*
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Electron specific
+*.asar
+
+# Env files
+.env
+.env.local
+
+# VSCode settings
+.vscode/
