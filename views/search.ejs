@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arama Sonuçları</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <div class="toolbar">
+      <a href="/" class="back-link">Geri</a>
+      <div class="title"></div>
+      <div class="meta">Sorgu: "<%= query %>" · <%= results.length %> sonuç</div>
+    </div>
+  <% if (results.length === 0) { %>
+    <div class="results-list">
+      <center>
+      <p>Sonuç bulunamadı.</p>
+      </center>
+    </div>
+  <% } else { %>
+    <div class="results-list" role="list" aria-label="Arama sonuçları">
+    <% results.forEach(function(result) { %>
+      <div class="result" role="listitem" tabindex="0" data-path="<%- result.fullpath %>" data-filename="<%- result.filename %>">
+        <div class="result-inner">
+          <div class="result-left">
+            <div class="topline">
+              <span class="titleline">
+                <span class="filename"><%- result.filename %></span>
+                <span class="count">(<%= result.count %> eşleşme)</span>
+              </span>
+              <div class="fullpath"><%- result.fullpath %></div>
+            </div>
+            <div class="snippet"><%- result.snippet %></div>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+    </div>
+  <% } %>
+  <div id="ctx-menu" class="ctx-menu" role="menu" aria-hidden="true">
+    <div class="ctx-item" data-action="open">Aç <span class="ctx-kbd">Enter</span></div>
+    <div class="ctx-item" data-action="copy-path">Yolu Kopyala</div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item" data-action="reveal">Klasörde Göster</div>
+  </div>
+  </div>
+</body>
+</html>
