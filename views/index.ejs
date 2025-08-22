@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UDF Finder</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/script.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <div class="toolbar">
+      <div class="title">UDF Finder</div>
+    </div>
+    <form class="searchbar-standalone" action="/search" method="get" role="search" aria-label="Belgelerde ara">
+      <span class="search-icon">🔎  </span>
+      <input id="global-search" class="search-input" type="search" name="q" placeholder="Belgelerde ara…" autocomplete="off" required />
+      
+      <button class="search-btn" type="submit">Ara</button>
+    </form>
+    <style>
+      /* --- Enhanced Search Bar Styling --- */
+      .searchbar-standalone {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 24px auto;
+        position: relative;
+      }
+      .searchbar-standalone .search-input {
+        flex: 1;
+        padding: 14px 44px 14px 40px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background: #fafafa;
+        font-size: 16px;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      }
+      .searchbar-standalone .search-input:focus {
+        border-color: #4a90e2;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(74,144,226,0.2);
+        outline: none;
+      }
+      .searchbar-standalone .search-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 18px;
+        color: #888;
+        pointer-events: none;
+      }
+      .searchbar-standalone .search-clear {
+        position: absolute;
+        right: 120px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        color: #aaa;
+        transition: color 0.2s;
+      }
+      .searchbar-standalone .search-clear:hover { color: #333; }
+      .searchbar-standalone .search-btn {
+        border: none;
+        background: #4a90e2;
+        color: #fff;
+        border-radius: 8px;
+        padding: 14px 20px 14px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+      }
+      .searchbar-standalone .search-btn:hover { background: #357ab8; }
+      .searchbar-standalone .search-btn:active { transform: scale(0.97); }
+      .kbd-hint {
+        margin-left: 8px;
+        color: #888;
+        font-size: 13px;
+        background: #f2f2f2;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 2px 6px;
+        user-select: none;
+      }
+    </style>
+  </div>
+  <script>
+    (function(){
+      const input = document.getElementById('global-search');
+      const clearBtn = document.querySelector('.search-clear');
+      // Ctrl/Cmd+K shortcut focuses search
+      document.addEventListener('keydown', function(e){
+        if((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')){
+          e.preventDefault();
+          if(input){ input.focus(); input.select(); }
+        }
+      });
+      // Clear button
+      if(clearBtn && input){
+        clearBtn.addEventListener('click', function(){
+          input.value = '';
+          input.focus();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
