@@ -1,0 +1,87 @@
+ body { font-family: Arial, sans-serif; margin: 2em; }
+    .back-link { margin-bottom: 2em; display: inline-block; }
+    .result { margin-bottom: 2em; padding: 1em; border: 1px solid #eee; border-radius: 4px; }
+    .result { display: flex; align-items: stretch; gap: 1em; }
+    .result-left { flex: 7 1 0; min-width: 0; }
+    .result-right { flex: 1 1 0; display: flex; align-items: stretch; }
+    .filename { font-weight: bold; }
+    .count { margin-left: 0.5em; color: #555; font-size: 0.9em; }
+    .fullpath { color: #888; font-size: 0.9em; }
+    mark { background: #ffe44f; }
+    .snippet {
+      margin-top: 6px;
+      color: #333;
+      line-height: 1.35;
+      white-space: nowrap;       /* tek satırda kalsın */
+      overflow: hidden;          /* taşanı gizle */
+      text-overflow: ellipsis;   /* ... ile kısalt */
+    }
+    .flex { display: flex; flex-wrap: wrap; gap: 1em; }
+    /* Removed .open-button styles */
+
+    :root { --gap: 12px; --radius: 8px; }
+    body { background: #fafafa; }
+    .app { max-width: 1100px; margin: 0 auto; }
+    .toolbar { position: sticky; top: 0; background: #fff; border: 1px solid #eee; border-radius: var(--radius); padding: 0.75em 1em; display: flex; align-items: center; gap: var(--gap); margin-bottom: 1em; box-shadow: 0 1px 0 rgba(0,0,0,0.03); min-height: 33.297px;}
+    .toolbar .title { font-size: 1rem; font-weight: 700; margin-right: auto; }
+    .toolbar .meta { color: #666; font-size: 0.9em; }
+    .back-link { margin: 0; text-decoration: none; border: 1px solid #eee; padding: 0.4em 0.7em; border-radius: 6px; background: #f7f7f7; }
+
+    .results-list { display: flex; flex-direction: column; gap: var(--gap); }
+    .result { margin: 0; padding: 0; border: 1px solid #eee; border-radius: var(--radius); background: #fff; }
+    .result-inner { display: grid; grid-template-columns: 1fr; gap: var(--gap); align-items: stretch; padding: 12px; }
+    .result + .result { }
+    .result:hover { border-color: #e2e2e2; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .result-left { min-width: 0; }
+    .topline {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+    .titleline {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      white-space: nowrap;
+      flex-wrap: nowrap;
+    }
+    .filename { font-weight: 700; }
+    .filename, .count { flex: 0 0 auto; }
+    .fullpath {
+      color: #888;
+      font-size: 0.9em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .snippet { margin-top: 6px; color: #333; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Removed .result-right styles */
+
+    /* Removed .open-button styles */
+
+    /* Keyboard focus */
+    /* Removed .open-button:focus styles */
+    .result[tabindex="0"]:focus { outline: 2px solid #99c2ff; outline-offset: 2px; }
+    .result.is-active { outline: 2px solid #99c2ff; outline-offset: 2px; }
+
+    /* Compact and consistent row height on desktop */
+    @media (min-width: 900px) {
+      .result-inner { min-height: 62px; }
+    }
+
+    /* Mobile stacking fallback */
+    @media (max-width: 680px) {
+      .result-inner { grid-template-columns: 1fr; }
+      .result-right { order: 2; }
+    }
+
+    /* Row focus & context menu */
+    .result[tabindex="0"]:focus { outline: 2px solid #99c2ff; outline-offset: 2px; }
+    .ctx-menu { position: fixed; z-index: 9999; min-width: 220px; background: #fff; border: 1px solid #e6e6e6; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 6px; display: none; }
+    .ctx-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; cursor: pointer; user-select: none; }
+    .ctx-item:hover { background: #f3f3f3; }
+    .ctx-sep { height: 1px; margin: 6px 4px; background: #eee; }
+    .ctx-kbd { margin-left: auto; color: #999; font-size: 11px; }
