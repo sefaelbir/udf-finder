@@ -1,13 +1,5 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arama Sonuçları</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <script src="/js/script.js" defer></script>
-</head>
-<body>
+<%- include('partials/head') %>
+
   <div class="app">
     <div class="toolbar">
       <a href="/" class="back-link">Geri</a>
@@ -30,7 +22,25 @@
               <span class="titleline">
                 <span class="filename"><%- result.filename %></span>
                 <span class="count">(<%= result.count %> eşleşme)</span>
+                <% if (result.copiesCount && result.copiesCount > 1) { %>
+                  <span class="badge-copies" title="<%- (result.copiesTooltip || '') %>">(<%= result.copiesCount %> kopya mevcut)</span>
+                <% } %>
               </span>
+              <% if (result.copiesCount && result.copiesCount > 1 && Array.isArray(result.copies)) { %>
+                <div class="copies-dropdown" aria-hidden="true">
+                  <div class="copies-header">Diğer kopyalar</div>
+                  <ul class="copies-list">
+                    <% result.copies.forEach(function(copy){ %>
+                      <% if (copy.fullpath !== result.fullpath) { %>
+                        <li class="copy-item" data-path="<%- copy.fullpath %>">
+                          <span class="copy-filename"><%- copy.filename %></span>
+                          <span class="copy-path"><%- copy.fullpath %></span>
+                        </li>
+                      <% } %>
+                    <% }); %>
+                  </ul>
+                </div>
+              <% } %>
               <div class="fullpath"><%- result.fullpath %></div>
             </div>
             <div class="snippet"><%- result.snippet %></div>
@@ -47,5 +57,5 @@
     <div class="ctx-item" data-action="reveal">Klasörde Göster</div>
   </div>
   </div>
-</body>
-</html>
+
+<%- include('partials/footer') %>

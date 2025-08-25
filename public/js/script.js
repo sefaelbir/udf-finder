@@ -2,6 +2,13 @@
   const list = document.querySelector('.results-list');
   const menu = document.getElementById('ctx-menu');
   let currentRow = null;
+  let selectedPath = null;
+  const electron = (()=>{ try { return require('electron'); } catch(e){ return null; } })();
+  const shell = electron && electron.shell ? electron.shell : null;
+
+  function closeAllCopiesDropdowns(){
+    document.querySelectorAll('.copies-dropdown.open').forEach(el => el.classList.remove('open'));
+  }
 
   function rows(){ return Array.from(document.querySelectorAll('.results-list .result[tabindex="0"]')); }
   function rowIndex(el){ return rows().indexOf(el); }
@@ -22,14 +29,15 @@
     const vw = window.innerWidth, vh = window.innerHeight;
     if(rect.right > vw) menu.style.left = Math.max(8, vw - rect.width - 8) + 'px';
     if(rect.bottom > vh) menu.style.top = Math.max(8, vh - rect.height - 8) + 'px';
+    closeAllCopiesDropdowns();
   }
 
   // Delegate Enter/Space to trigger the row's open action
   function activateRow(row){
     const path = row.getAttribute('data-path');
     if(!path) return;
-    if(window.electronAPI && typeof window.electronAPI.openPath === 'function'){
-      window.electronAPI.openPath(path).catch(console.warn);
+    if(shell && typeof shell.openPath === 'function'){
+      shell.openPath(path).catch(console.warn);
     } else {
       fetch('/open', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ path }) })
         .catch(()=> alert('Açma işlemi masaüstü sürümünde etkin olacaktır.'));
@@ -51,16 +59,22 @@
       if(!row) return;
       e.preventDefault();
       currentRow = row;
+      // If right-clicked on a copy item, prefer its path
+      const copyEl = e.target.closest('.copy-item');
+      if(copyEl && copyEl.getAttribute('data-path')){
+        selectedPath = copyEl.getAttribute('data-path');
+      } else {
+        selectedPath = row.getAttribute('data-path') || null;
+      }
       showMenu(e.clientX, e.clientY);
     });
 
-    // Keyboard: Enter/Space activates, arrows, home/end, page up/down, copy shortcut
+    // Keyboard: Enter/Space activates, arrows, home/end, page up/down
     list.addEventListener('keydown', async function(e){
       const row = e.target.closest('.result[tabindex="0"]');
       if(!row) return;
       const rlist = rows();
       const idx = rowIndex(row);
-      const meta = e.ctrlKey || e.metaKey;
       if(e.key === 'Enter' || e.key === ' '){
         e.preventDefault();
         activateRow(row);
@@ -97,12 +111,11 @@
         focusRowAt(idx-5);
         return;
       }
-      if(meta && (e.key === 'c' || e.key === 'C')){
-        e.preventDefault();
-        try { await navigator.clipboard.writeText(row.getAttribute('data-path') || ''); } catch(err) { console.warn('Clipboard error', err); }
+      if(e.key === 'Escape'){
+        hideMenu();
+        closeAllCopiesDropdowns();
         return;
       }
-      if(e.key === 'Escape'){ hideMenu(); return; }
     });
 
     // Click on a row focuses it (for keyboard follow-up)
@@ -113,18 +126,51 @@
         setActive(row);
       }
     });
+
+    // Toggle copies dropdown on badge click
+    list.addEventListener('click', function(e){
+      const badge = e.target.closest('.badge-copies');
+      if(!badge) return;
+      const row = e.target.closest('.result');
+      if(!row) return;
+      const dropdown = row.querySelector('.copies-dropdown');
+      if(!dropdown) return;
+      const isOpen = dropdown.classList.contains('open');
+      closeAllCopiesDropdowns();
+      if(!isOpen) dropdown.classList.add('open');
+    });
   }
 
   // On load, focus first row if any
   const first = rows()[0];
   if(first) { first.focus(); setActive(first); }
 
-  // Global clicks hide the menu unless clicking inside
+  // Global clicks: external links + hide menu/dropdowns
   document.addEventListener('click', function(e){
-    if(!menu.contains(e.target)) hideMenu();
+    // Open external links in default browser (Electron) or new tab (web)
+    const ext = e.target.closest && e.target.closest('.external-link, a[data-external]');
+    if (ext) {
+      e.preventDefault();
+      const url = ext.getAttribute('data-external') || ext.getAttribute('href');
+      if (url) {
+        if (shell && typeof shell.openExternal === 'function') {
+          shell.openExternal(url).catch(console.warn);
+        } else {
+          window.open(url, '_blank');
+        }
+      }
+      return; // stop other click handlers
+    }
+
+    const clickedInsideMenu = menu && menu.contains ? menu.contains(e.target) : false;
+    const clickedBadge = e.target.closest && e.target.closest('.badge-copies');
+    const clickedDropdown = e.target.closest && e.target.closest('.copies-dropdown');
+    if(!clickedInsideMenu) { hideMenu(); selectedPath = null; }
+    if(!clickedBadge && !clickedDropdown) { closeAllCopiesDropdowns(); }
   });
   window.addEventListener('blur', hideMenu);
   window.addEventListener('scroll', hideMenu, true);
+  window.addEventListener('scroll', closeAllCopiesDropdowns, true);
 
   // Handle menu item actions
   if(menu){
@@ -139,15 +185,15 @@
           break;
         case 'copy-path':
           try {
-            await navigator.clipboard.writeText(path || '');
+            const p = selectedPath || (currentRow && currentRow.getAttribute('data-path')) || '';
+            await navigator.clipboard.writeText(p);
           } catch(err) {
             console.warn('Clipboard error', err);
           }
           break;
         case 'reveal':
-          // Prefer Electron API if present; fallback to optional HTTP endpoint; otherwise notify
-          if(window.electronAPI && typeof window.electronAPI.revealInFolder === 'function'){
-            try { await window.electronAPI.revealInFolder(path); } catch(err) { console.warn(err); }
+          if(shell && typeof shell.showItemInFolder === 'function'){
+            try { shell.showItemInFolder(path); } catch(err) { console.warn(err); }
           } else {
             try {
               await fetch('/reveal', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ path }) });
@@ -161,3 +207,47 @@
     });
   }
 })();
+
+ (function(){
+      const input = document.getElementById('global-search');
+      const clearBtn = document.querySelector('.search-clear');
+      // Ctrl/Cmd+K shortcut focuses search
+      document.addEventListener('keydown', function(e){
+        if((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')){
+          e.preventDefault();
+          if(input){ input.focus(); input.select(); }
+        }
+      });
+      // Clear button
+      if(clearBtn && input){
+        clearBtn.addEventListener('click', function(){
+          input.value = '';
+          input.focus();
+        });
+      }
+      // Make the whole chip clickable
+      const rootPicker = document.getElementById('root-picker');
+      const openPicker = async () => {
+        try {
+          const { ipcRenderer } = require('electron');
+          const chosen = await ipcRenderer.invoke('choose-dir');
+          if (chosen) {
+            const encoded = encodeURIComponent(chosen);
+            window.location.href = '/scan?dir=' + encoded;
+          }
+        } catch (err) {
+          console.error('Klasör seçimi başarısız:', err);
+          alert('Klasör seçimi sırasında bir hata oluştu.');
+        }
+      };
+      if (rootPicker) {
+        rootPicker.addEventListener('click', openPicker);
+        // Keyboard accessibility
+        rootPicker.addEventListener('keydown', function(e){
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPicker();
+          }
+        });
+      }
+    })();
