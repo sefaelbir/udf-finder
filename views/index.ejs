@@ -11,6 +11,10 @@
   <div class="app">
     <div class="toolbar">
       <div class="title">UDF Finder</div>
+      <div class="current-root" title="<%- currentRoot || desktop %>">
+        📁 <span class="root-text"><%- currentRoot || desktop %></span>
+      </div>
+      <button id="btn-choose-dir" class="choose-dir-btn" type="button">Klasör Seç</button>
     </div>
     <form class="searchbar-standalone" action="/search" method="get" role="search" aria-label="Belgelerde ara">
       <span class="search-icon">🔎  </span>
@@ -88,6 +92,49 @@
         padding: 2px 6px;
         user-select: none;
       }
+      .choose-dir-btn {
+        margin-left: auto;
+        border: none;
+        background: #10b981;
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+      }
+      .choose-dir-btn:hover { background: #0ea371; }
+      .choose-dir-btn:active { transform: scale(0.97); }
+
+      .toolbar { gap: 12px; }
+      .current-root {
+        max-width: 50%;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #eef2ff;
+        color: #334155;
+        border: 1px solid #c7d2fe;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 13px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .current-root .root-text {
+        display: inline-block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 38ch;
+      }
+      @media (max-width: 640px) {
+        .current-root { max-width: 60%; }
+        .current-root .root-text { max-width: 24ch; }
+      }
     </style>
   </div>
   <script>
@@ -106,6 +153,24 @@
         clearBtn.addEventListener('click', function(){
           input.value = '';
           input.focus();
+        });
+      }
+      // Choose directory and start scan
+      const chooseBtn = document.getElementById('btn-choose-dir');
+      if (chooseBtn) {
+        chooseBtn.addEventListener('click', async function () {
+          try {
+            const { ipcRenderer } = require('electron');
+            const chosen = await ipcRenderer.invoke('choose-dir');
+            if (chosen) {
+              // Encode path for querystring and trigger scan
+              const encoded = encodeURIComponent(chosen);
+              window.location.href = '/scan?dir=' + encoded;
+            }
+          } catch (err) {
+            console.error('Klasör seçimi başarısız:', err);
+            alert('Klasör seçimi sırasında bir hata oluştu.');
+          }
         });
       }
     })();

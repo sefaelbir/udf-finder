@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog } = require("electron");
 const path = require("path");
 const net = require("net");
 
@@ -42,7 +42,8 @@ function createMain() {
     width: 1200,
     height: 800,
     webPreferences: {
-      nodeIntegration: false,
+      nodeIntegration: true,
+      contextIsolation: false,
     },
   });
 
@@ -65,4 +66,15 @@ app.whenReady().then(async () => {
   // Splash kapat, ana pencere aç
   if (splash) splash.close();
   createMain();
+});
+
+// IPC: Directory chooser
+ipcMain.handle("choose-dir", async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ["openDirectory"],
+  });
+  if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
+    return null;
+  }
+  return result.filePaths[0];
 });

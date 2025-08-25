@@ -66,6 +66,7 @@ const GLOB_IGNORES = [
 // Bellek içi veriler
 let DOCS = [];
 let IDX = null;
+let CURRENT_ROOT = null;
 
 // Snippet
 function makeSnippet(text, q, maxLen = 200) {
@@ -124,6 +125,9 @@ function listUdfFiles(roots) {
 
 // İndeksleyici
 function buildIndex(roots = TARGET_DIRS) {
+  if (Array.isArray(roots) && roots.length > 0) {
+    CURRENT_ROOT = roots[0];
+  }
   DOCS = [];
   let idCounter = 0;
   let duplicateCount = 0;
@@ -131,6 +135,11 @@ function buildIndex(roots = TARGET_DIRS) {
   const files = listUdfFiles(roots);
 
   files.forEach((file) => {
+    const stat = (() => {
+      try { return fs.statSync(file); } catch { return null; }
+    })();
+    const mtimeMs = stat ? stat.mtimeMs : 0;
+
     try {
       const zip = new AdmZip(file);
       const entry = zip.getEntry("content.xml");
@@ -149,6 +158,8 @@ function buildIndex(roots = TARGET_DIRS) {
         fullpath: file,
         text,
         lines: text.split(/\r?\n/),
+        mtimeMs,
+        copies: [{ fullpath: file, filename: path.basename(file), mtimeMs }]
       };
 
       if (!byHash.has(hash)) {
@@ -156,11 +167,22 @@ function buildIndex(roots = TARGET_DIRS) {
         byHash.set(hash, candidate);
       } else {
         const existing = byHash.get(hash);
-        const oldScore = pathScore(existing.fullpath);
-        const newScore = pathScore(file);
-        if (newScore > oldScore) {
+        // Track all copies
+        existing.copies.push({ fullpath: file, filename: path.basename(file), mtimeMs });
+        // Prefer the most recently modified file; tie-breaker: better pathScore
+        const oldTime = existing.mtimeMs || 0;
+        if (mtimeMs > oldTime) {
           existing.fullpath = file;
           existing.filename = path.basename(file);
+          existing.mtimeMs = mtimeMs;
+        } else if (mtimeMs === oldTime) {
+          const oldScore = pathScore(existing.fullpath);
+          const newScore = pathScore(file);
+          if (newScore > oldScore) {
+            existing.fullpath = file;
+            existing.filename = path.basename(file);
+            existing.mtimeMs = mtimeMs;
+          }
         }
         duplicateCount++;
       }
@@ -184,13 +206,13 @@ function buildIndex(roots = TARGET_DIRS) {
 
 // Routes
 app.get("/", (req, res) => {
-  res.render("index", { docs: DOCS, desktop: getDesktopPath() });
+  res.render("index", { docs: DOCS, desktop: getDesktopPath(), currentRoot: CURRENT_ROOT });
 });
 
 app.get("/search", (req, res) => {
   const q = (req.query.q || "").trim();
   if (!q) return res.send("Sorgu boş olamaz");
-  if (!IDX || !DOCS.length) return res.send("Henüz tarama yapılmadı.");
+  if (!IDX) return res.send("Henüz tarama yapılmadı.");
 
   let results = [];
   try {
@@ -231,7 +253,8 @@ app.get("/scan", (req, res) => {
   }
 });
 
-buildIndex([getDesktopPath()]);
+const _defaultRoot = getDesktopPath();
+buildIndex([_defaultRoot]);
 
 app.listen(PORT, () =>
   console.log(`🚀 http://localhost:${PORT} üzerinde çalışıyor`)
