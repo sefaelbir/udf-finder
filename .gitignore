@@ -4,20 +4,26 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 package-lock.json
+pnpm-lock.yaml
 
 # Build outputs
 dist/
 out/
 build/
+*.tgz
 
 # Logs
-logs
+logs/
 *.log
 *.log.*
 
-
 # OS specific
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 
 # Electron specific
@@ -25,7 +31,12 @@ Thumbs.db
 
 # Env files
 .env
-.env.local
+.env.*
+!.env.example
 
 # VSCode settings
 .vscode/
+
+# Others
+.idea/
+*.iml
