@@ -2,18 +2,28 @@
 
   <div class="app">
     <div class="toolbar">
-      <a href="/" class="back-link">Geri</a>
+      <a href="/" class="back-link"><%= t.back %></a>
       <div class="title"></div>
-      <div class="meta">Sorgu: "<%= query %>" · <%= results.length %> sonuç</div>
+      <div class="meta"><%= t.query %>: "<%= query %>" · <%= results.length %> <%= t.results %></div>
+      <button id="root-picker" class="current-root" type="button" title="<%- currentRoot || desktop %>" aria-label="<%= t.changeFolder %>">
+        <span class="root-icon">📁</span>
+        <span class="root-text"><%- currentRoot || desktop %></span>
+      </button>
+      <form id="dir-form" class="dir-form" action="/scan" method="get" style="display:none">
+        <input id="dir-input" class="dir-input" type="text" name="dir" placeholder="<%= currentRoot || desktop %>" autocomplete="off" />
+        <button class="dir-submit" type="submit">→</button>
+        <button class="dir-cancel" type="button">✕</button>
+      </form>
+      <button id="settings-btn" class="settings-btn" type="button" aria-label="<%= t.settings %>">⚙️</button>
     </div>
   <% if (results.length === 0) { %>
     <div class="results-list">
       <center>
-      <p>Sonuç bulunamadı.</p>
+      <p><%= t.noResults %></p>
       </center>
     </div>
   <% } else { %>
-    <div class="results-list" role="list" aria-label="Arama sonuçları">
+    <div class="results-list" role="list" aria-label="<%= t.searchResults %>" data-show-more="<%= t.showMore %>">
     <% results.forEach(function(result) { %>
       <div class="result" role="listitem" tabindex="0" data-path="<%- result.fullpath %>" data-filename="<%- result.filename %>">
         <div class="result-inner">
@@ -21,14 +31,14 @@
             <div class="topline">
               <span class="titleline">
                 <span class="filename"><%- result.filename %></span>
-                <span class="count">(<%= result.count %> eşleşme)</span>
+                <span class="count">(<%= result.count %> <%= t.matches %>)</span>
                 <% if (result.copiesCount && result.copiesCount > 1) { %>
-                  <span class="badge-copies" title="<%- (result.copiesTooltip || '') %>">(<%= result.copiesCount %> kopya mevcut)</span>
+                  <span class="badge-copies" title="<%- (result.copiesTooltip || '') %>">(<%= result.copiesCount %> <%= t.copies %>)</span>
                 <% } %>
               </span>
               <% if (result.copiesCount && result.copiesCount > 1 && Array.isArray(result.copies)) { %>
                 <div class="copies-dropdown" aria-hidden="true">
-                  <div class="copies-header">Diğer kopyalar</div>
+                  <div class="copies-header"><%= t.otherCopies %></div>
                   <ul class="copies-list">
                     <% result.copies.forEach(function(copy){ %>
                       <% if (copy.fullpath !== result.fullpath) { %>
@@ -51,11 +61,12 @@
     </div>
   <% } %>
   <div id="ctx-menu" class="ctx-menu" role="menu" aria-hidden="true">
-    <div class="ctx-item" data-action="open">Aç <span class="ctx-kbd">Enter</span></div>
-    <div class="ctx-item" data-action="copy-path">Yolu Kopyala</div>
+    <div class="ctx-item" data-action="open"><%= t.open %> <span class="ctx-kbd">Enter</span></div>
+    <div class="ctx-item" data-action="copy-path"><%= t.copyPath %></div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="reveal">Klasörde Göster</div>
+    <div class="ctx-item" data-action="reveal"><%= t.showInFolder %></div>
   </div>
   </div>
 
-<%- include('partials/footer') %>
+  <%- include('partials/modal') %>
+  <%- include('partials/footer') %>

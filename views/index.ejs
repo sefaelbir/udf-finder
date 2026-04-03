@@ -3,18 +3,26 @@
   <div class="app">
     <div class="toolbar">
       <div class="title">UDF Finder</div>
-      <button id="root-picker" class="current-root" type="button" title="<%- currentRoot || desktop %>" aria-label="Klasör değiştir">
+      <% if (docCount > 0) { %>
+        <span class="doc-count"><%= docCount %> <%= t.files %></span>
+      <% } %>
+      <button id="root-picker" class="current-root" type="button" title="<%- currentRoot || desktop %>" aria-label="<%= t.changeFolder %>">
         <span class="root-icon">📁</span>
         <span class="root-text"><%- currentRoot || desktop %></span>
       </button>
-      
+      <form id="dir-form" class="dir-form" action="/scan" method="get" style="display:none">
+        <input id="dir-input" class="dir-input" type="text" name="dir" placeholder="<%= currentRoot || desktop %>" autocomplete="off" />
+        <button class="dir-submit" type="submit">→</button>
+        <button class="dir-cancel" type="button">✕</button>
+      </form>
+      <button id="settings-btn" class="settings-btn" type="button" aria-label="<%= t.settings %>">⚙️</button>
     </div>
-    <form class="searchbar-standalone" action="/search" method="get" role="search" aria-label="Belgelerde ara">
+    <form class="searchbar-standalone" action="/search" method="get" role="search" aria-label="<%= t.searchPlaceholder %>">
       <span class="search-icon">🔎  </span>
-      <input id="global-search" class="search-input" type="search" name="q" placeholder="Belgelerde ara…" autocomplete="off" required />
-      
-      <button class="search-btn" type="submit">Ara</button>
+      <input id="global-search" class="search-input" type="search" name="q" placeholder="<%= t.searchPlaceholder %>" autocomplete="off" required />
+      <button class="search-btn" type="submit"><%= t.searchBtn %></button>
     </form>
   </div>
 
+  <%- include('partials/modal') %>
   <%- include('partials/footer') %>

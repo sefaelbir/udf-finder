@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+
+  <div class="app">
+    <div class="toolbar">
+      <a href="/" class="back-link"><%= t.back %></a>
+      <div class="title">UDF Finder</div>
+      <button id="settings-btn" class="settings-btn" type="button" aria-label="<%= t.settings %>">⚙️</button>
+    </div>
+    <div class="results-list">
+      <center>
+        <p><%= message %></p>
+      </center>
+    </div>
+  </div>
+
+  <%- include('partials/modal') %>
+  <%- include('partials/footer') %>

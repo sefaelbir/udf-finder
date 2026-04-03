@@ -1,0 +1,30 @@
+<div id="settings-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="modal-title" class="modal-title"><%= t.settings %></span>
+      <button class="modal-close" id="modal-close" aria-label="<%= t.settings %>">×</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="setting-group">
+        <div class="setting-label"><%= t.theme %></div>
+        <div class="setting-options">
+          <button class="setting-opt" data-theme="light">☀️ <%= t.themeLight %></button>
+          <button class="setting-opt" data-theme="dark">🌙 <%= t.themeDark %></button>
+          <button class="setting-opt" data-theme="system">🖥 <%= t.themeAuto %></button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><%= t.language %></div>
+        <div class="setting-options">
+          <button class="setting-opt lang-opt<%= currentLang === 'tr' ? ' is-active' : '' %>" data-lang="tr">🇹🇷 Türkçe</button>
+          <button class="setting-opt lang-opt<%= currentLang === 'en' ? ' is-active' : '' %>" data-lang="en">🇬🇧 English</button>
+          <button class="setting-opt lang-opt<%= currentLang === 'de' ? ' is-active' : '' %>" data-lang="de">🇩🇪 Deutsch</button>
+          <button class="setting-opt lang-opt<%= currentLang === 'zh' ? ' is-active' : '' %>" data-lang="zh">🇨🇳 中文</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

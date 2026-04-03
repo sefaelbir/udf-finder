@@ -2,13 +2,16 @@ const AdmZip = require("adm-zip");
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const { execFile } = require("child_process");
 const lunr = require("lunr");
-const glob = require("glob");
+const { globSync } = require("glob");
 const crypto = require("crypto");
 const os = require("os");
 
 const app = express();
 const PORT = 4444;
+
+app.use(express.json());
 
 // View engine
 app.set("view engine", "ejs");
@@ -42,7 +45,39 @@ const GLOB_IGNORES = [
   "**/opt/**",
 ];
 
-// Bellek içi veriler
+// i18n
+const LOCALES = {
+  tr: require("./locales/tr.json"),
+  en: require("./locales/en.json"),
+  de: require("./locales/de.json"),
+  zh: require("./locales/zh.json"),
+};
+const SUPPORTED_LANGS = Object.keys(LOCALES);
+let CURRENT_LANG = "en";
+function getT() { return LOCALES[CURRENT_LANG] || LOCALES["tr"]; }
+
+// Config file (~/.udf-finder.json)
+const CONFIG_PATH = path.join(os.homedir(), ".udf-finder.json");
+
+function loadConfig() {
+  try {
+    const raw = fs.readFileSync(CONFIG_PATH, "utf8");
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
+function saveConfig(data) {
+  try {
+    const current = loadConfig();
+    fs.writeFileSync(CONFIG_PATH, JSON.stringify({ ...current, ...data }, null, 2));
+  } catch (e) {
+    console.error("Failed to save config:", e.message);
+  }
+}
+
+// In-memory state
 let DOCS = [];
 let IDX = null;
 let CURRENT_ROOT = null;
@@ -67,13 +102,6 @@ function escapeHtml(s) {
 function lowerTr(s) {
   return (s || "").toLocaleLowerCase("tr-TR");
 }
-function escapeRegExp(s) {
-  return (s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-function regexForQuery(q) {
-  return new RegExp(escapeRegExp(q), "iu"); // i: case-insensitive, u: unicode
-}
-
 // Locale-aware matching utilities (handles Turkish I/İ, etc.)
 function countMatchesLocale(text, q) {
   const hay = lowerTr(text);
@@ -111,7 +139,7 @@ function highlightLocale(htmlSource, q) {
   return out;
 }
 
-// Dosya yolu skorlayıcı
+// Path scorer
 function pathScore(p) {
   const lower = p.toLowerCase();
   let score = 0;
@@ -128,14 +156,14 @@ function pathScore(p) {
   return score;
 }
 
-// UDF dosyaları bulucu
+// UDF file finder
 function listUdfFiles(roots) {
   const seen = new Set();
   const files = [];
   roots.forEach((root) => {
     try {
       const pattern = path.join(root, "**/*.udf");
-      const found = glob.sync(pattern, { nodir: true, ignore: GLOB_IGNORES });
+      const found = globSync(pattern, { nodir: true, ignore: GLOB_IGNORES });
       for (const f of found) {
         if (!seen.has(f)) {
           seen.add(f);
@@ -143,13 +171,13 @@ function listUdfFiles(roots) {
         }
       }
     } catch (err) {
-      console.error("Globbing hatası:", root, err.message);
+      console.error("Glob error:", root, err.message);
     }
   });
   return files;
 }
 
-// İndeksleyici
+// Indexer
 function buildIndex(roots) {
   if (!Array.isArray(roots) || roots.length === 0) {
     roots = [getDesktopPath()];
@@ -180,15 +208,12 @@ function buildIndex(roots) {
       let text = raw;
       const cdataMatch = raw.match(/<!\[CDATA\[(.*)\]\]>/s);
       if (cdataMatch) text = cdataMatch[1];
-      const text_tr = lowerTr(text);
 
       const candidate = {
         id: undefined,
         filename: path.basename(file),
         fullpath: file,
         text,
-        text_tr,
-        lines: text.split(/\r?\n/),
         mtimeMs,
         copies: [{ fullpath: file, filename: path.basename(file), mtimeMs }]
       };
@@ -218,7 +243,7 @@ function buildIndex(roots) {
         duplicateCount++;
       }
     } catch (err) {
-      console.error("Okunamadı:", file, err.message);
+      console.error("Could not read:", file, err.message);
     }
   });
 
@@ -227,24 +252,33 @@ function buildIndex(roots) {
   IDX = lunr(function () {
     this.ref("id");
     this.field("text");
-    this.field("text_tr");
     DOCS.forEach((d) => this.add(d));
   });
 
   console.log(
-    `📂 ${DOCS.length} benzersiz dosya indekslendi. (Toplam taranan: ${files.length}, yinelenen atlandı: ${duplicateCount})`
+    `📂 ${DOCS.length} unique files indexed. (Total scanned: ${files.length}, duplicates skipped: ${duplicateCount})`
   );
 }
 
 // Routes
-app.get("/", (req, res) => {
-  res.render("index", { docs: DOCS, desktop: getDesktopPath(), currentRoot: CURRENT_ROOT });
+app.get("/", (_req, res) => {
+  const cfg = loadConfig();
+  res.render("index", {
+    desktop: getDesktopPath(),
+    currentRoot: CURRENT_ROOT,
+    docCount: DOCS.length,
+    t: getT(),
+    currentLang: CURRENT_LANG,
+    currentTheme: cfg.theme || "system",
+  });
 });
 
 app.get("/search", (req, res) => {
   const q = (req.query.q || "").trim();
-  if (!q) return res.send("Sorgu boş olamaz");
-  if (!IDX) return res.send("Henüz tarama yapılmadı.");
+  const cfg0 = loadConfig();
+  const errCtx = { t: getT(), currentLang: CURRENT_LANG, currentTheme: cfg0.theme || "system" };
+  if (!q) return res.render("error", { ...errCtx, message: getT().queryEmpty });
+  if (!IDX) return res.render("error", { ...errCtx, message: getT().notScanned });
 
   let results = [];
   const seenRefs = new Set();
@@ -261,7 +295,7 @@ app.get("/search", (req, res) => {
     const r1 = IDX.search(q);
     pushUnique(r1);
   } catch (e) {}
-  // 2) Trailing wildcard (prefix search): "büro*" -> matches "bürosu"
+  // 2) Trailing wildcard (prefix search): "büro*" -> matches
   try {
     const r2 = IDX.search(q + "*");
     pushUnique(r2);
@@ -297,24 +331,85 @@ app.get("/search", (req, res) => {
 
   enriched.sort((a, b) => b.count - a.count);
 
-  res.render("search", { results: enriched, query: q });
+  const cfg = loadConfig();
+  res.render("search", {
+    results: enriched,
+    query: q,
+    t: getT(),
+    currentLang: CURRENT_LANG,
+    currentTheme: cfg.theme || "system",
+    currentRoot: CURRENT_ROOT,
+    desktop: getDesktopPath(),
+  });
 });
 
 app.get("/scan", (req, res) => {
   let dir = (req.query.dir || "").trim();
+  if (dir && !fs.existsSync(dir)) {
+    const cfgE = loadConfig();
+    return res.status(400).render("error", {
+      t: getT(), currentLang: CURRENT_LANG, currentTheme: cfgE.theme || "system",
+      message: getT().dirNotFound + ": " + dir,
+    });
+  }
   let roots = dir ? [dir] : [getDesktopPath()];
   try {
     buildIndex(roots);
+    saveConfig({ lastRoot: roots[0] });
     return res.redirect("/");
   } catch (e) {
-    console.error("Tarama hatası:", e);
-    return res.status(500).send("Tarama hatası: " + e.message);
+    console.error("Scan error:", e);
+    const cfgE2 = loadConfig();
+    return res.status(500).render("error", {
+      t: getT(), currentLang: CURRENT_LANG, currentTheme: cfgE2.theme || "system",
+      message: getT().scanError + ": " + e.message,
+    });
   }
 });
 
-const _defaultRoot = getDesktopPath();
+function openWithOS(filePath) {
+  const exists = fs.existsSync(filePath);
+  if (!exists) return false;
+  if (process.platform === "darwin") execFile("open", [filePath]);
+  else if (process.platform === "win32") execFile("explorer", [filePath]);
+  else execFile("xdg-open", [filePath]);
+  return true;
+}
+
+app.post("/open", (req, res) => {
+  const filePath = (req.body && req.body.path) ? String(req.body.path) : "";
+  if (!filePath || !openWithOS(filePath)) return res.status(400).json({ error: "invalid path" });
+  res.json({ ok: true });
+});
+
+app.post("/reveal", (req, res) => {
+  const filePath = (req.body && req.body.path) ? String(req.body.path) : "";
+  if (!filePath || !fs.existsSync(filePath)) return res.status(400).json({ error: "invalid path" });
+  if (process.platform === "darwin") execFile("open", ["-R", filePath]);
+  else if (process.platform === "win32") execFile("explorer", ["/select,", filePath]);
+  else execFile("xdg-open", [path.dirname(filePath)]);
+  res.json({ ok: true });
+});
+
+app.post("/settings", (req, res) => {
+  const { lang, theme } = req.body || {};
+  const update = {};
+  if (lang && SUPPORTED_LANGS.includes(lang)) {
+    CURRENT_LANG = lang;
+    update.lang = lang;
+  }
+  if (theme && ["light", "dark", "system"].includes(theme)) {
+    update.theme = theme;
+  }
+  if (Object.keys(update).length) saveConfig(update);
+  res.json({ ok: true });
+});
+
+const cfg = loadConfig();
+if (cfg.lang && SUPPORTED_LANGS.includes(cfg.lang)) CURRENT_LANG = cfg.lang;
+const _defaultRoot = cfg.lastRoot || getDesktopPath();
 buildIndex([_defaultRoot]);
 
 app.listen(PORT, () =>
-  console.log(`🚀 http://localhost:${PORT} üzerinde çalışıyor`)
+  console.log(`🚀 Running at http://localhost:${PORT}`)
 );

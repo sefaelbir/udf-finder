@@ -1,15 +1,15 @@
 {
   "name": "udf-finder",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "UDF Finder - Desktop app for fast searching in .udf files",
   "main": "main.js",
   "scripts": {
     "start": "node app.js",
     "electron": "electron ."
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["udf", "search", "electron", "desktop", "file-search"],
+  "author": "Sefa Elbir",
+  "license": "MIT",
   "dependencies": {
     "adm-zip": "^0.5.16",
     "ejs": "^3.1.10",

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, nativeTheme } = require("electron");
 const path = require("path");
 const net = require("net");
 
@@ -54,16 +54,16 @@ function createMain() {
 }
 
 app.whenReady().then(async () => {
-  // Splash ekranı aç
+  // Open splash screen
   createSplash();
 
-  // Express backend başlat
+  // Start Express backend
   require("./app.js");
 
-  // Sunucu hazır olana kadar bekle
+  // Wait until server is ready
   await waitForServer(4444);
 
-  // Splash kapat, ana pencere aç
+  // Close splash, open main window
   if (splash) splash.close();
   createMain();
 });
@@ -77,4 +77,12 @@ ipcMain.handle("choose-dir", async () => {
     return null;
   }
   return result.filePaths[0];
+});
+
+// IPC: Theme source (light | dark | system)
+ipcMain.handle("set-theme-source", (_evt, themeSource) => {
+  if (["light", "dark", "system"].includes(themeSource)) {
+    nativeTheme.themeSource = themeSource;
+  }
+  return nativeTheme.shouldUseDarkColors;
 });

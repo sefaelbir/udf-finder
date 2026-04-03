@@ -40,3 +40,7 @@ Thumbs.db
 # Others
 .idea/
 *.iml
+
+# App config
+udf-finder.json
+*.udf-finder.json
