@@ -31,12 +31,17 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm fuse libfuse2 snapcraft
+          sudo apt-get install -y rpm libfuse2
 
       - name: Install dependencies
         run: npm install
 
+      - name: Build Electron app (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: npx electron-builder --linux deb AppImage --publish never
+
       - name: Build Electron app
+        if: matrix.os != 'ubuntu-latest'
         run: npx electron-builder --${{ matrix.platform }} --publish never
 
       - name: Upload artifacts
