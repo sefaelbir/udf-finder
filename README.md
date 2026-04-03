@@ -42,6 +42,21 @@ npx electron-builder --win
 npx electron-builder --linux
 ```
 
+## Installation Notes
+
+### macOS — "App is damaged" warning
+Because the app is not signed with an Apple Developer certificate, macOS Gatekeeper may block it. To open it anyway:
+
+**Option 1** — Right-click the app → **Open** → click **Open** in the dialog.
+
+**Option 2** — Run in Terminal after moving to Applications:
+```bash
+xattr -rd com.apple.quarantine "/Applications/UDF Finder.app"
+```
+
+### Windows — SmartScreen warning
+Click **More info** → **Run anyway**.
+
 ## Usage
 
 1. Click the 📁 folder button to select a directory to scan
