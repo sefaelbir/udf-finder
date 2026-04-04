@@ -25,7 +25,8 @@
   "notScanned": "Noch kein Scan durchgeführt.",
   "scanError": "Scanfehler",
   "dirNotFound": "Verzeichnis nicht gefunden",
-  "footer": "Alle Rechte vorbehalten",
+  "footer": "MIT-Lizenz",
   "scanning": "Wird gescannt…",
-  "showMore": "Mehr anzeigen"
+  "showMore": "Mehr anzeigen",
+  "preview": "Vorschau"
 }

@@ -25,7 +25,8 @@
   "notScanned": "尚未进行扫描。",
   "scanError": "扫描错误",
   "dirNotFound": "目录未找到",
-  "footer": "版权所有",
+  "footer": "MIT 许可证",
   "scanning": "正在扫描…",
-  "showMore": "显示更多"
+  "showMore": "显示更多",
+  "preview": "预览"
 }

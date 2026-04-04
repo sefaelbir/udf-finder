@@ -1,22 +1,22 @@
 <div id="settings-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <div class="modal-header">
-      <span id="modal-title" class="modal-title"><%= t.settings %></span>
+      <span id="modal-title" class="modal-title" data-i18n="settings"><%= t.settings %></span>
       <button class="modal-close" id="modal-close" aria-label="<%= t.settings %>">×</button>
     </div>
     <div class="modal-body">
 
       <div class="setting-group">
-        <div class="setting-label"><%= t.theme %></div>
+        <div class="setting-label" data-i18n="theme"><%= t.theme %></div>
         <div class="setting-options">
-          <button class="setting-opt" data-theme="light">☀️ <%= t.themeLight %></button>
-          <button class="setting-opt" data-theme="dark">🌙 <%= t.themeDark %></button>
-          <button class="setting-opt" data-theme="system">🖥 <%= t.themeAuto %></button>
+          <button class="setting-opt" data-theme="light">☀️ <span data-i18n="themeLight"><%= t.themeLight %></span></button>
+          <button class="setting-opt" data-theme="dark">🌙 <span data-i18n="themeDark"><%= t.themeDark %></span></button>
+          <button class="setting-opt" data-theme="system">🖥 <span data-i18n="themeAuto"><%= t.themeAuto %></span></button>
         </div>
       </div>
 
       <div class="setting-group">
-        <div class="setting-label"><%= t.language %></div>
+        <div class="setting-label" data-i18n="language"><%= t.language %></div>
         <div class="setting-options">
           <button class="setting-opt lang-opt<%= currentLang === 'tr' ? ' is-active' : '' %>" data-lang="tr">🇹🇷 Türkçe</button>
           <button class="setting-opt lang-opt<%= currentLang === 'en' ? ' is-active' : '' %>" data-lang="en">🇬🇧 English</button>

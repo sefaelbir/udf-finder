@@ -61,10 +61,11 @@
     </div>
   <% } %>
   <div id="ctx-menu" class="ctx-menu" role="menu" aria-hidden="true">
-    <div class="ctx-item" data-action="open"><%= t.open %> <span class="ctx-kbd">Enter</span></div>
-    <div class="ctx-item" data-action="copy-path"><%= t.copyPath %></div>
+    <div class="ctx-item" data-action="open"><span data-i18n="open"><%= t.open %></span> <span class="ctx-kbd">Enter</span></div>
+    <div class="ctx-item" data-action="quick-look" data-i18n="preview"><%= t.preview %></div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="reveal"><%= t.showInFolder %></div>
+    <div class="ctx-item" data-action="copy-path" data-i18n="copyPath"><%= t.copyPath %></div>
+    <div class="ctx-item" data-action="reveal" data-i18n="showInFolder"><%= t.showInFolder %></div>
   </div>
   </div>
 

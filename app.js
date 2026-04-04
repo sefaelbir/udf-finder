@@ -9,7 +9,6 @@ const crypto = require("crypto");
 const os = require("os");
 
 const app = express();
-const PORT = 4444;
 
 app.use(express.json());
 
@@ -391,6 +390,34 @@ app.post("/reveal", (req, res) => {
   res.json({ ok: true });
 });
 
+app.get("/preview-window", (req, res) => {
+  const filePath = (req.query.path || "").trim();
+  const cfg = loadConfig();
+  const ctx = { t: getT(), currentLang: CURRENT_LANG, currentTheme: cfg.theme || "system" };
+  if (!filePath || !fs.existsSync(filePath)) {
+    return res.status(404).render("error", { ...ctx, message: getT().dirNotFound + ": " + filePath });
+  }
+  let content = "";
+  try {
+    const zip = new AdmZip(filePath);
+    const entry = zip.getEntry("content.xml");
+    if (entry) {
+      let raw = entry.getData().toString("utf8");
+      const cdataMatch = raw.match(/<!\[CDATA\[(.*)\]\]>/s);
+      if (cdataMatch) raw = cdataMatch[1];
+      content = raw;
+    }
+  } catch (err) {
+    console.warn("Preview read error:", err.message);
+  }
+  res.render("preview", { filename: path.basename(filePath), content, filePath, ...ctx });
+});
+
+app.get("/api/locale", (req, res) => {
+  const lang = req.query.lang;
+  res.json((lang && LOCALES[lang]) ? LOCALES[lang] : getT());
+});
+
 app.post("/settings", (req, res) => {
   const { lang, theme } = req.body || {};
   const update = {};
@@ -410,6 +437,19 @@ if (cfg.lang && SUPPORTED_LANGS.includes(cfg.lang)) CURRENT_LANG = cfg.lang;
 const _defaultRoot = cfg.lastRoot || getDesktopPath();
 buildIndex([_defaultRoot]);
 
-app.listen(PORT, () =>
-  console.log(`🚀 Running at http://localhost:${PORT}`)
-);
+function start() {
+  return new Promise((resolve, reject) => {
+    const server = app.listen(0, "127.0.0.1", () => {
+      const port = server.address().port;
+      console.log(`🚀 Running at http://localhost:${port}`);
+      resolve(port);
+    });
+    server.on("error", reject);
+  });
+}
+
+module.exports = { start };
+
+if (require.main === module) {
+  start();
+}

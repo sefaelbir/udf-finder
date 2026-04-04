@@ -1,6 +1,6 @@
 {
   "name": "udf-finder",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "UDF Finder - Desktop app for fast searching in .udf files",
   "main": "main.js",
   "scripts": {

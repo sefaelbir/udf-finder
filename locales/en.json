@@ -25,7 +25,8 @@
   "notScanned": "No scan performed yet.",
   "scanError": "Scan error",
   "dirNotFound": "Directory not found",
-  "footer": "All rights reserved",
+  "footer": "MIT License",
   "scanning": "Scanning…",
-  "showMore": "Show more"
+  "showMore": "Show more",
+  "preview": "Preview"
 }

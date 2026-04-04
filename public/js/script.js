@@ -149,11 +149,29 @@
               .catch(console.warn);
           }
           break;
+        case 'quick-look': {
+          const qlPath = selectedPath || (currentRow && currentRow.getAttribute('data-path')) || '';
+          if(!qlPath) break;
+          if(electron && electron.ipcRenderer){
+            electron.ipcRenderer.invoke('quick-look', qlPath).catch(console.warn);
+          } else {
+            window.open('/preview-window?path=' + encodeURIComponent(qlPath), '_blank', 'width=680,height=780');
+          }
+          break;
+        }
       }
       hideMenu();
     });
   }
 })();
+
+/* ── i18n: update data-i18n elements dynamically ── */
+function applyLocale(t) {
+  document.querySelectorAll('[data-i18n]').forEach(function(el) {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+}
 
 /* ── Loading overlay ── */
 function showScanLoading() {
@@ -304,8 +322,16 @@ function showScanLoading() {
       if(!btn) return;
       const lang = btn.getAttribute('data-lang');
       fetch('/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ lang }) })
-        .then(() => window.location.reload())
-        .catch(() => window.location.reload());
+        .then(function(){ return fetch('/api/locale?lang=' + encodeURIComponent(lang)); })
+        .then(function(r){ return r.json(); })
+        .then(function(newT){
+          document.documentElement.setAttribute('lang', lang);
+          modal.querySelectorAll('.lang-opt[data-lang]').forEach(function(b){
+            b.classList.toggle('is-active', b.getAttribute('data-lang') === lang);
+          });
+          applyLocale(newT);
+        })
+        .catch(console.warn);
     });
   }
 

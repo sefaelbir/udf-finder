@@ -5,11 +5,13 @@ A fast desktop app for searching inside `.udf` files. Works as both a standalone
 ## Features
 
 - Full-text search inside `.udf` files (zip-based format with `content.xml`)
-- Turkish locale-aware search (handles İ/I, Ğ, Ş, etc.)
 - Duplicate file detection (MD5 hash) with copy tracking
+- **Preview window** — right-click any result and select Preview to read its full content
 - Light / Dark / Auto theme
 - Multilingual UI: 🇬🇧 English · 🇹🇷 Türkçe · 🇩🇪 Deutsch · 🇨🇳 中文
 - Persistent settings (`~/.udf-finder.json`)
+- Single-instance lock (second launch focuses the existing window)
+- Dynamic port — OS assigns a free port automatically, no conflicts
 - Cross-platform: macOS, Windows, Linux
 
 ## Getting Started
@@ -19,7 +21,7 @@ A fast desktop app for searching inside `.udf` files. Works as both a standalone
 ```bash
 npm install
 npm start
-# Open http://localhost:4444
+# Port is printed in the terminal (e.g. http://localhost:XXXXX)
 ```
 
 ### Electron desktop mode
@@ -38,7 +40,7 @@ npx electron-builder --mac
 # Windows installer
 npx electron-builder --win
 
-# Linux AppImage
+# Linux AppImage + deb
 npx electron-builder --linux
 ```
 
@@ -61,8 +63,9 @@ Click **More info** → **Run anyway**.
 
 1. Click the 📁 folder button to select a directory to scan
 2. Type a search term and press **Search** (or `Ctrl+K` / `Cmd+K` to focus)
-3. Double-click a result to open it, right-click for more options
-4. Open ⚙️ Settings to change theme or language
+3. Double-click a result to open it
+4. Right-click a result for more options: **Preview**, **Copy Path**, **Show in Folder**
+5. Open ⚙️ Settings to change theme or language — changes apply instantly without closing the panel
 
 ## Tech Stack
 

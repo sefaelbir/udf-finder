@@ -25,7 +25,8 @@
   "notScanned": "Henüz tarama yapılmadı.",
   "scanError": "Tarama hatası",
   "dirNotFound": "Dizin bulunamadı",
-  "footer": "Tüm hakları saklıdır",
+  "footer": "MIT Lisansı",
   "scanning": "Taranıyor…",
-  "showMore": "Daha fazla göster"
+  "showMore": "Daha fazla göster",
+  "preview": "Önizleme"
 }
